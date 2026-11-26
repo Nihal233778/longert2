@@ -1,519 +1,643 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
-    <title>tads Publisher TMA · Personal blog widgets</title>
-    <!-- Telegram WebApp SDK -->
-    <script src="https://telegram.org/js/telegram-web-app.js?61"></script>
-    <!-- tads widget -->
-    <script src="https://w.tads.me/widget.js"></script>
-    <!-- eruda for debugging (optional) -->
-    <script src="https://cdn.jsdelivr.net/npm/eruda"></script>
-    <script>eruda.init();</script>
-    <style>
-        * { box-sizing: border-box; }
-        body {
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-            padding: 16px;
-            margin: 0;
-            background: var(--tg-theme-bg-color, #ffffff);
-            color: var(--tg-theme-text-color, #000000);
-            transition: background 0.2s ease;
-        }
-        h1 {
-            font-size: 26px;
-            margin-bottom: 6px;
-            font-weight: 620;
-            letter-spacing: -0.3px;
-        }
-        .subtitle {
-            font-size: 14px;
-            color: var(--tg-theme-hint-color, #8e8e93);
-            margin-bottom: 20px;
-            border-left: 3px solid var(--tg-theme-button-color, #40a7e3);
-            padding-left: 12px;
-        }
-        .quick-select {
-            display: flex;
-            gap: 12px;
-            margin-bottom: 24px;
-            flex-wrap: wrap;
-        }
-        .widget-btn {
-            flex: 1;
-            min-width: 140px;
-            padding: 12px 10px;
-            background: var(--tg-theme-secondary-bg-color, #f0f0f2);
-            border: 1.5px solid var(--tg-theme-button-color, #40a7e3);
-            border-radius: 60px;
-            color: var(--tg-theme-text-color, #000000);
-            font-weight: 590;
-            cursor: pointer;
-            transition: all 0.2s ease;
-            text-align: center;
-            font-size: 14px;
-        }
-        .widget-btn:hover, .widget-btn.active {
-            background: var(--tg-theme-button-color, #40a7e3);
-            color: var(--tg-theme-button-text-color, #ffffff);
-            border-color: transparent;
-            transform: scale(0.97);
-            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
-        }
-        .form-group { margin-bottom: 20px; }
-        label {
-            display: block;
-            margin-bottom: 6px;
-            font-size: 14px;
-            font-weight: 500;
-            color: var(--tg-theme-hint-color, #6c6c70);
-        }
-        input, select, textarea {
-            width: 100%;
-            padding: 12px 14px;
-            border: 1px solid var(--tg-theme-hint-color, #d9d9e3);
-            border-radius: 14px;
-            background: var(--tg-theme-secondary-bg-color, #f9f9fb);
-            color: var(--tg-theme-text-color, #000000);
-            box-sizing: border-box;
-            font-size: 16px;
-            font-family: inherit;
-        }
-        input:focus, select:focus, textarea:focus {
-            outline: none;
-            border-color: var(--tg-theme-button-color, #40a7e3);
-            box-shadow: 0 0 0 2px rgba(64, 167, 227, 0.2);
-        }
-        textarea { resize: vertical; min-height: 80px; }
-        button {
-            width: 100%;
-            padding: 14px 24px;
-            background: var(--tg-theme-button-color, #40a7e3);
-            color: var(--tg-theme-button-text-color, #ffffff);
-            border: none;
-            border-radius: 60px;
-            font-size: 16px;
-            font-weight: 600;
-            cursor: pointer;
-            transition: opacity 0.2s, transform 0.1s;
-            margin-top: 8px;
-        }
-        button:active { opacity: 0.85; transform: scale(0.98); }
-        button:disabled { opacity: 0.55; cursor: not-allowed; }
-        #adSection {
-            margin-top: 36px;
-            padding-top: 20px;
-            border-top: 1px solid var(--tg-theme-hint-color, #e5e5ea);
-        }
-        #staticAdContainer {
-            min-height: 120px;
-            margin: 16px 0;
-            border-radius: 20px;
-            background: var(--tg-theme-secondary-bg-color, #fafafc);
-            padding: 8px;
-        }
-        #fullscreenTrigger { margin-top: 16px; }
-        .hidden { display: none !important; }
-        .success-message {
-            background: #34c759;
-            color: white;
-            padding: 12px 18px;
-            border-radius: 60px;
-            margin-bottom: 20px;
-            text-align: center;
-            font-weight: 500;
-        }
-        .error-message {
-            background: #ff3b30;
-            color: white;
-            padding: 12px 18px;
-            border-radius: 60px;
-            margin-bottom: 20px;
-            text-align: center;
-        }
-        .info-message {
-            background: #007aff;
-            color: white;
-            padding: 12px 18px;
-            border-radius: 60px;
-            margin-bottom: 20px;
-            text-align: center;
-        }
-        .debug-box {
-            background: #1c1c1e;
-            color: #66ff99;
-            padding: 12px;
-            border-radius: 16px;
-            font-family: 'SF Mono', monospace;
-            font-size: 11px;
-            margin-top: 20px;
-            white-space: pre-wrap;
-            max-height: 200px;
-            overflow-y: auto;
-            border: 1px solid #2c2c2e;
-        }
-        .widget-badge {
-            background: var(--tg-theme-button-color, #40a7e3);
-            color: white;
-            padding: 4px 14px;
-            border-radius: 40px;
-            font-size: 13px;
-            font-weight: 500;
-            display: inline-block;
-            margin-left: 10px;
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Tap & Earn - SotaAds</title>
+
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script src="https://adsota.io/public/sdk/tma.js"></script>
+
+<style>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  font-family: Arial, sans-serif;
+  background: var(--tg-theme-bg-color, #101827);
+  color: var(--tg-theme-text-color, #fff);
+  min-height: 100vh;
+  padding: 16px;
+}
+
+.app-container {
+  max-width: 420px;
+  width: 100%;
+  margin: auto;
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 0;
+  margin-bottom: 20px;
+}
+
+.header h1 {
+  font-size: 22px;
+}
+
+.stats-badge {
+  background: var(--tg-theme-secondary-bg-color, #202c40);
+  padding: 8px 14px;
+  border-radius: 30px;
+}
+
+.balance-card {
+  background: var(--tg-theme-secondary-bg-color, #202c40);
+  border-radius: 20px;
+  padding: 24px;
+  text-align: center;
+  margin-bottom: 20px;
+}
+
+.balance-label {
+  font-size: 14px;
+  opacity: .7;
+  text-transform: uppercase;
+}
+
+.balance-amount {
+  font-size: 48px;
+  font-weight: 800;
+  color: #ffd34e;
+  margin: 10px;
+}
+
+.energy-section {
+  margin-bottom: 20px;
+}
+
+.energy-header {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+.energy-bar-bg {
+  width: 100%;
+  height: 10px;
+  background: #39465a;
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.energy-bar-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #ffd93d, #ff6b6b);
+  transition: width .2s;
+}
+
+.tap-button {
+  width: 220px;
+  height: 220px;
+  border-radius: 50%;
+  background: #168de0;
+  border: none;
+  color: white;
+  font-size: 28px;
+  font-weight: bold;
+  margin: 20px auto 30px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 8px 24px rgba(0,136,204,.3);
+}
+
+.tap-button:active {
+  transform: scale(.93);
+}
+
+.tap-button:disabled {
+  opacity: .5;
+}
+
+.tap-button .emoji {
+  font-size: 42px;
+}
+
+.tap-button .hint {
+  font-size: 14px;
+}
+
+.ad-section,
+.shop-section {
+  background: var(--tg-theme-secondary-bg-color, #202c40);
+  border-radius: 20px;
+  padding: 22px;
+  margin-bottom: 18px;
+}
+
+.ad-section {
+  text-align: center;
+}
+
+.ad-section h2 {
+  margin-bottom: 14px;
+}
+
+.ad-section p {
+  margin-bottom: 18px;
+}
+
+.show-ad-btn {
+  width: 100%;
+  padding: 16px;
+  border: none;
+  border-radius: 15px;
+  background: #ffbd32;
+  color: #171717;
+  font-size: 17px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.show-ad-btn:disabled {
+  opacity: .5;
+}
+
+.ad-status {
+  margin-top: 15px;
+  color: #ffd34e;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.banner-section {
+  margin: 20px 0;
+  text-align: center;
+}
+
+.banner-section h2 {
+  margin-bottom: 12px;
+}
+
+#sota-banner {
+  width: 100%;
+  min-height: 90px;
+  margin: 12px 0;
+  text-align: center;
+}
+
+.shop-title {
+  font-size: 19px;
+  font-weight: bold;
+  margin-bottom: 12px;
+}
+
+.shop-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 14px 0;
+  border-bottom: 1px solid rgba(255,255,255,.1);
+}
+
+.shop-item:last-child {
+  border-bottom: none;
+}
+
+.shop-item-info {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.shop-item-desc {
+  font-size: 13px;
+  opacity: .6;
+}
+
+.buy-btn {
+  background: #168de0;
+  color: white;
+  border: none;
+  padding: 10px 17px;
+  border-radius: 30px;
+  font-weight: bold;
+}
+
+.buy-btn:disabled {
+  opacity: .3;
+}
+
+.stats-footer {
+  display: flex;
+  justify-content: space-around;
+  padding: 18px;
+  background: var(--tg-theme-secondary-bg-color, #202c40);
+  border-radius: 16px;
+  text-align: center;
+  margin-bottom: 20px;
+}
+
+.stats-footer span {
+  display: block;
+  font-size: 11px;
+  opacity: .6;
+}
+
+.stats-footer strong {
+  font-size: 17px;
+}
+
+</style>
 </head>
+
 <body>
-    <h1>🧪 tads Publisher Sandbox</h1>
-    <div class="subtitle">
-        📋 Dashboard widgets: <strong>#13287 (Personal blog)</strong> | <strong>#13288 (Personal blog1)</strong> — TGB / Fullscreen ready
+
+<div class="app-container">
+
+  <div class="header">
+    <h1>⚡ Tap & Earn</h1>
+    <div class="stats-badge" id="levelDisplay">Lv. 1</div>
+  </div>
+
+  <div class="balance-card">
+    <div class="balance-label">💰 Your Balance</div>
+    <div class="balance-amount" id="balanceDisplay">0</div>
+    <div>⚡ Power: <span id="powerDisplay">1</span> per tap</div>
+  </div>
+
+  <div class="energy-section">
+    <div class="energy-header">
+      <span>🔋 Energy</span>
+      <span id="energyText">100 / 100</span>
+    </div>
+    <div class="energy-bar-bg">
+      <div class="energy-bar-fill" id="energyFill"></div>
+    </div>
+  </div>
+
+  <button class="tap-button" id="tapBtn">
+    <span class="emoji">🪙</span>
+    TAP!
+    <span class="hint">+<span id="tapRewardHint">1</span></span>
+  </button>
+
+  <!-- SOTA BANNER -->
+  <div class="banner-section">
+    <h2>📢 Advertisement</h2>
+    <div id="sota-banner">
+      Advertisement loading...
+    </div>
+  </div>
+
+  <!-- REWARDED AD -->
+  <div class="ad-section">
+    <h2>🎬 Watch an Ad</h2>
+    <p>Watch a video to earn 10 coins.</p>
+
+    <button class="show-ad-btn" id="showAdBtn">
+      Watch Rewarded Ad
+    </button>
+
+    <div class="ad-status" id="adStatus">
+      Checking rewarded ad availability...
+    </div>
+  </div>
+
+  <!-- UPGRADES -->
+  <div class="shop-section">
+    <div class="shop-title">🛒 Upgrades</div>
+
+    <div class="shop-item">
+      <div class="shop-item-info">
+        <strong>⚡ Power Boost</strong>
+        <span class="shop-item-desc">+1 coin per tap</span>
+      </div>
+      <button class="buy-btn" id="buyPowerBtn">
+        50 🪙
+      </button>
     </div>
 
-    <div id="debugContainer" class="debug-box hidden"></div>
-
-    <div class="quick-select">
-        <div class="widget-btn" data-widget="13287" data-name="Personal blog">📰 #13287 - Personal blog</div>
-        <div class="widget-btn" data-widget="13288" data-name="Personal blog1">✍️ #13288 - Personal blog1</div>
+    <div class="shop-item">
+      <div class="shop-item-info">
+        <strong>🔋 Max Energy</strong>
+        <span class="shop-item-desc">+25 energy cap</span>
+      </div>
+      <button class="buy-btn" id="buyEnergyBtn">
+        75 🪙
+      </button>
     </div>
+  </div>
 
-    <form id="adForm">
-        <div class="form-group">
-            <label for="widgetId">🆔 Widget ID *</label>
-            <input type="text" id="widgetId" name="widgetId" required value="13288" placeholder="13287 or 13288">
-        </div>
-
-        <div class="form-group">
-            <label for="adType">📦 Ad Format</label>
-            <select id="adType" name="adType">
-                <option value="static" selected>📄 Text-Graphic Block (TGB)</option>
-                <option value="fullscreen">🖥️ Fullscreen Banner</option>
-            </select>
-        </div>
-
-        <div class="form-group">
-            <label for="rewardType">🎁 Reward Type</label>
-            <select id="rewardType" name="rewardType">
-                <option value="rewarded">🏆 Rewarded (click/view reward)</option>
-                <option value="non-rewarded">🔹 Non-rewarded</option>
-            </select>
-        </div>
-
-        <div class="form-group">
-            <label for="name">📛 Name</label>
-            <input type="text" id="name" name="name" value="Personal blog">
-        </div>
-
-        <div class="form-group">
-            <label for="description">📝 Description</label>
-            <textarea id="description" name="description">Blog widget from dashboard #9642 — Personal blog (TGB)</textarea>
-        </div>
-
-        <button type="submit" id="submitBtn">🚀 Load Ad</button>
-    </form>
-
-    <div id="adSection" class="hidden">
-        <h2 style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
-            🎯 Ad Preview 
-            <span id="activeWidgetBadge" class="widget-badge">#13288</span>
-        </h2>
-        <div id="staticAdContainer"></div>
-        <button id="fullscreenTrigger" class="hidden">✨ Show Fullscreen Ad</button>
+  <!-- STATISTICS -->
+  <div class="stats-footer">
+    <div>
+      <span>👆 Taps</span>
+      <strong id="statTaps">0</strong>
     </div>
+    <div>
+      <span>⚡ Power</span>
+      <strong id="statPower">1</strong>
+    </div>
+    <div>
+      <span>🔋 Max Energy</span>
+      <strong id="statMaxEnergy">100</strong>
+    </div>
+  </div>
 
-    <div id="messageContainer"></div>
+</div>
 
-    <script>
-        (function() {
-            window.addEventListener('unhandledrejection', function(event) {
-                console.error('[TADS] Unhandled promise rejection:', event.reason);
-            });
+<script>
+(function() {
+"use strict";
 
-            // Debug logger
-            function debugLog(...args) {
-                console.log('[TADS-TEST]', ...args);
-                const debugDiv = document.getElementById('debugContainer');
-                if (debugDiv) {
-                    debugDiv.classList.remove('hidden');
-                    const timestamp = new Date().toLocaleTimeString('en-US', { hour12: false });
-                    const line = args.map(arg => {
-                        try {
-                            if (arg === null) return 'null';
-                            if (arg === undefined) return 'undefined';
-                            if (arg instanceof Error) return `${arg.name}: ${arg.message}`;
-                            if (typeof arg === 'object') return JSON.stringify(arg);
-                            return String(arg);
-                        } catch(e) { return '[unserializable]'; }
-                    }).join(' ');
-                    debugDiv.innerHTML += `[${timestamp}] ${line}\n`;
-                    debugDiv.scrollTop = debugDiv.scrollHeight;
-                }
-            }
+// ===================================
+// 1. SOTA ADS CONFIGURATION
+// ===================================
 
-            function clearDebug() {
-                const debugDiv = document.getElementById('debugContainer');
-                if (debugDiv) debugDiv.innerHTML = '';
-                debugLog('Debug panel cleared');
-            }
+const SOTA_CONFIG = {
+  token: "YOUR_NEW_SOTA_TOKEN",
+  api: "https://adsota.io",
+  auto: true
+};
 
-            // Telegram WebApp init
-            const tg = window.Telegram?.WebApp;
-            if (tg) {
-                tg.expand();
-                tg.ready();
-                debugLog('Telegram WebApp ready, theme applied');
-            }
+// ===================================
+// 2. TELEGRAM INITIALIZATION
+// ===================================
 
-            // DOM elements
-            const form = document.getElementById('adForm');
-            const widgetIdInput = document.getElementById('widgetId');
-            const adTypeSelect = document.getElementById('adType');
-            const rewardTypeSelect = document.getElementById('rewardType');
-            const nameInput = document.getElementById('name');
-            const descInput = document.getElementById('description');
-            const submitBtn = document.getElementById('submitBtn');
-            const adSection = document.getElementById('adSection');
-            const staticContainer = document.getElementById('staticAdContainer');
-            const fullscreenBtn = document.getElementById('fullscreenTrigger');
-            const msgContainer = document.getElementById('messageContainer');
-            const activeWidgetBadge = document.getElementById('activeWidgetBadge');
-            const widgetBtns = document.querySelectorAll('.widget-btn');
+let tg = null;
 
-            // State
-            let currentAdController = null;
-            let currentWidgetId = '13288';
-            let noAdsHandled = false;
+try {
+  if (window.Telegram && window.Telegram.WebApp) {
+    tg = window.Telegram.WebApp;
+    tg.ready();
+    tg.expand();
+    console.log("Telegram initialized");
+  }
+} catch(error) {
+  console.error("Telegram error:", error);
+}
 
-            // UI helpers
-            function showMessage(type, text) {
-                const msgDiv = document.createElement('div');
-                msgDiv.className = type === 'success' ? 'success-message' : (type === 'info' ? 'info-message' : 'error-message');
-                msgDiv.textContent = text;
-                msgContainer.innerHTML = '';
-                msgContainer.appendChild(msgDiv);
-                setTimeout(() => msgDiv.remove(), 4500);
-            }
+function haptic(style = "medium") {
+  try {
+    tg?.HapticFeedback?.impactOccurred(style);
+  } catch(error) {}
+}
 
-            function resetAdUI() {
-                debugLog('Resetting ad UI & destroying controller');
-                adSection.classList.add('hidden');
-                staticContainer.innerHTML = '';
-                fullscreenBtn.classList.add('hidden');
-                if (currentAdController && typeof currentAdController.destroy === 'function') {
-                    try { currentAdController.destroy(); } catch(e) { debugLog('destroy error', e); }
-                }
-                currentAdController = null;
-                noAdsHandled = false;
-            }
+// ===================================
+// 3. GAME STATE
+// ===================================
 
-            function setActiveWidgetUI(widgetId) {
-                widgetBtns.forEach(btn => {
-                    if (btn.dataset.widget === widgetId) btn.classList.add('active');
-                    else btn.classList.remove('active');
-                });
-                if (activeWidgetBadge) activeWidgetBadge.textContent = `#${widgetId}`;
-                currentWidgetId = widgetId;
-                debugLog(`Active widget switched to #${widgetId}`);
-            }
+const state = {
+  balance: Number(localStorage.getItem("tma_balance")) || 0,
+  tapPower: Number(localStorage.getItem("tma_power")) || 1,
+  maxEnergy: Number(localStorage.getItem("tma_maxEnergy")) || 100,
+  totalTaps: Number(localStorage.getItem("tma_taps")) || 0,
+  energy: 100
+};
 
-            // tads readiness
-            function isTadsReady() {
-                return !!(window.tads && typeof window.tads.init === 'function');
-            }
+state.energy = Math.min(
+  Number(localStorage.getItem("tma_energy") ?? 100),
+  state.maxEnergy
+);
 
-            function waitForTads(timeout = 8000) {
-                return new Promise((resolve, reject) => {
-                    if (isTadsReady()) return resolve();
-                    debugLog('Waiting for tads.me/widget.js to become available...');
-                    const start = Date.now();
-                    const interval = setInterval(() => {
-                        if (isTadsReady()) {
-                            clearInterval(interval);
-                            debugLog('tads library ready');
-                            resolve();
-                        } else if (Date.now() - start > timeout) {
-                            clearInterval(interval);
-                            reject(new Error('tads script did not load in time'));
-                        }
-                    }, 100);
-                });
-            }
+function saveState() {
+  localStorage.setItem("tma_balance", state.balance);
+  localStorage.setItem("tma_power", state.tapPower);
+  localStorage.setItem("tma_maxEnergy", state.maxEnergy);
+  localStorage.setItem("tma_taps", state.totalTaps);
+  localStorage.setItem("tma_energy", state.energy);
+}
 
-            function normalizeWidgetId(id) {
-                return id.toString().replace(/^#/, '').trim();
-            }
+// ===================================
+// 4. DOM ELEMENTS
+// ===================================
 
-            // Core ad loader
-            async function loadAd(widgetId, adType, rewardType) {
-                clearDebug();
-                debugLog(`loadAd start — widget:${widgetId}, type:${adType}, reward:${rewardType}`);
-                noAdsHandled = false;
+const $ = id => document.getElementById(id);
 
-                try {
-                    await waitForTads();
-                    const normalizedId = normalizeWidgetId(widgetId);
-                    if (!normalizedId) throw new Error('Empty widget ID');
+const balanceEl = $("balanceDisplay");
+const powerEl = $("powerDisplay");
+const energyText = $("energyText");
+const energyFill = $("energyFill");
+const tapRewardHint = $("tapRewardHint");
+const tapBtn = $("tapBtn");
 
-                    resetAdUI();
-                    setActiveWidgetUI(normalizedId);
+const showAdBtn = $("showAdBtn");
+const adStatus = $("adStatus");
 
-                    // For static ads, create container with EXACT id format "tads-container-{widgetId}"
-                    if (adType === 'static') {
-                        const requiredContainerId = `tads-container-${normalizedId}`;
-                        debugLog(`Creating static container with ID: ${requiredContainerId}`);
-                        staticContainer.innerHTML = `<div id="${requiredContainerId}" style="min-height:120px; width:100%;"></div>`;
-                        const containerEl = document.getElementById(requiredContainerId);
-                        if (!containerEl) {
-                            throw new Error(`Failed to create container #${requiredContainerId}`);
-                        }
-                        debugLog(`Container verified: ${!!containerEl}`);
-                    }
+const buyPowerBtn = $("buyPowerBtn");
+const buyEnergyBtn = $("buyEnergyBtn");
 
-                    // Callbacks
-                    const onAdsNotFound = () => {
-                        debugLog(`onAdsNotFound triggered for ${normalizedId}`);
-                        if (!noAdsHandled) {
-                            noAdsHandled = true;
-                            showMessage('info', `ℹ️ No active campaigns for Widget #${normalizedId} right now.`);
-                            adSection.classList.add('hidden');
-                        }
-                    };
+// ===================================
+// 5. UPDATE UI
+// ===================================
 
-                    let onClickReward = null;
-                    let onShowReward = null;
+function updateUI() {
 
-                    if (rewardType === 'rewarded') {
-                        if (adType === 'static') {
-                            onClickReward = (adId, extra) => {
-                                debugLog(`🎁 Click reward received! adId: ${adId}`, extra);
-                                showMessage('success', `🎉 Click reward granted for #${normalizedId}`);
-                            };
-                        } else if (adType === 'fullscreen') {
-                            onShowReward = (result) => {
-                                debugLog(`🎬 Fullscreen view reward:`, result);
-                                showMessage('success', `🏅 Fullscreen reward delivered for #${normalizedId}`);
-                            };
-                        }
-                    }
+  balanceEl.textContent = state.balance;
+  powerEl.textContent = state.tapPower;
 
-                    debugLog(`Initializing tads with widgetId=${normalizedId}, type=${adType}`);
-                    const controller = window.tads.init({
-                        widgetId: normalizedId,
-                        type: adType,
-                        debug: false,
-                        onClickReward: onClickReward,
-                        onShowReward: onShowReward,
-                        onAdsNotFound: onAdsNotFound
-                    });
+  tapRewardHint.textContent = state.tapPower;
 
-                    currentAdController = controller;
-                    debugLog(`Controller obtained: ${!!currentAdController}`);
+  energyText.textContent =
+    `${state.energy} / ${state.maxEnergy}`;
 
-                    if (adType === 'static') {
-                        debugLog('Calling loadAd() on controller...');
-                        await currentAdController.loadAd();
-                        debugLog('loadAd() resolved');
-                        await currentAdController.showAd();
-                        debugLog('showAd() resolved — ad should be displayed');
-                        adSection.classList.remove('hidden');
-                        showMessage('success', `✅ TGB ad loaded for #${normalizedId}`);
-                    } 
-                    else if (adType === 'fullscreen') {
-                        staticContainer.innerHTML = '<div style="padding: 20px; text-align: center; opacity:0.7;">✨ Fullscreen ad ready — tap button below</div>';
-                        fullscreenBtn.classList.remove('hidden');
-                        adSection.classList.remove('hidden');
+  energyFill.style.width =
+    `${(state.energy / state.maxEnergy) * 100}%`;
 
-                        // Replace button to avoid duplicate listeners
-                        const newFullBtn = fullscreenBtn.cloneNode(true);
-                        fullscreenBtn.parentNode.replaceChild(newFullBtn, fullscreenBtn);
-                        const updatedFullBtn = document.getElementById('fullscreenTrigger');
-                        
-                        updatedFullBtn.addEventListener('click', async () => {
-                            if (!currentAdController) {
-                                showMessage('error', 'Controller missing, reload ad first');
-                                return;
-                            }
-                            try {
-                                debugLog('User triggered fullscreen showAd()');
-                                await currentAdController.showAd();
-                                debugLog('Fullscreen ad interaction finished');
-                            } catch (err) {
-                                debugLog('Fullscreen showAd error:', err);
-                                if (!noAdsHandled) {
-                                    noAdsHandled = true;
-                                    showMessage('info', `No fullscreen fill for #${normalizedId}`);
-                                }
-                            }
-                        });
-                        showMessage('success', `📱 Fullscreen ready for #${normalizedId}`);
-                    }
-                } catch (err) {
-                    debugLog('CRITICAL ERROR in loadAd:', err);
-                    const errorMsg = err?.message || String(err);
-                    if (!noAdsHandled && !errorMsg.includes('onAdsNotFound')) {
-                        showMessage('error', `Ad error: ${errorMsg.substring(0, 120)}`);
-                        resetAdUI();
-                    } else if (noAdsHandled) {
-                        debugLog('No ads callback already handled, ignoring error toast');
-                        adSection.classList.add('hidden');
-                    } else {
-                        showMessage('error', `Failed: ${errorMsg}`);
-                        resetAdUI();
-                    }
-                } finally {
-                    debugLog('loadAd finished');
-                }
-            }
+  $("statTaps").textContent = state.totalTaps;
+  $("statPower").textContent = state.tapPower;
+  $("statMaxEnergy").textContent = state.maxEnergy;
 
-            // Quick select buttons
-            widgetBtns.forEach(btn => {
-                btn.addEventListener('click', () => {
-                    const wid = btn.dataset.widget;
-                    const wName = btn.dataset.name;
-                    if (wid) {
-                        widgetIdInput.value = wid;
-                        nameInput.value = wName || '';
-                        if (wid === '13287') descInput.value = 'Blog widget from dashboard #9642 — Personal blog (TGB)';
-                        else if (wid === '13288') descInput.value = 'Blog widget from dashboard #9643 — Personal blog1 (TGB)';
-                        setActiveWidgetUI(wid);
-                        showMessage('success', `Selected ${wName} (#${wid})`);
-                        resetAdUI();
-                    }
-                });
-            });
+  $("levelDisplay").textContent =
+    "Lv. " + (Math.floor(state.totalTaps / 50) + 1);
 
-            // Form submission
-            form.addEventListener('submit', async (e) => {
-                e.preventDefault();
-                const widgetRaw = widgetIdInput.value.trim();
-                const adType = adTypeSelect.value;
-                const rewardType = rewardTypeSelect.value;
+  tapBtn.disabled = state.energy < 1;
 
-                if (!widgetRaw) {
-                    showMessage('error', 'Please enter a Widget ID');
-                    return;
-                }
+  buyPowerBtn.disabled = state.balance < 50;
+  buyEnergyBtn.disabled = state.balance < 75;
 
-                submitBtn.disabled = true;
-                submitBtn.textContent = '⏳ Loading ad...';
-                await loadAd(widgetRaw, adType, rewardType);
-                submitBtn.disabled = false;
-                submitBtn.textContent = '🚀 Load Ad';
-            });
+  saveState();
+}
 
-            // Initial default state (matching screenshot)
-            setActiveWidgetUI('13288');
-            widgetIdInput.value = '13288';
-            nameInput.value = 'Personal blog';
-            descInput.value = 'Blog widget from dashboard #9642 — Personal blog (TGB)';
+// ===================================
+// 6. TAP SYSTEM
+// ===================================
 
-            // Check tads on load
-            window.addEventListener('load', () => {
-                debugLog('Page fully loaded');
-                waitForTads(5000).catch(e => debugLog('tads not ready after load', e.message));
-            });
-        })();
-    </script>
+tapBtn.addEventListener("click", function() {
+
+  if (state.energy < 1) {
+    haptic("error");
+    return;
+  }
+
+  state.energy -= 1;
+  state.balance += state.tapPower;
+  state.totalTaps++;
+
+  haptic("medium");
+
+  updateUI();
+
+  tapBtn.style.transform = "scale(.9)";
+
+  setTimeout(() => {
+    tapBtn.style.transform = "";
+  }, 120);
+
+});
+
+// ===================================
+// 7. ENERGY REGENERATION
+// ===================================
+
+setInterval(() => {
+
+  if (state.energy < state.maxEnergy) {
+    state.energy = Math.min(
+      state.energy + 1,
+      state.maxEnergy
+    );
+
+    updateUI();
+  }
+
+}, 3000);
+
+// ===================================
+// 8. SOTA ADS INITIALIZATION
+// ===================================
+
+let sotaReady = false;
+
+function initSotaAds() {
+
+  if (!window.SotaAds) {
+    console.error("SotaAds SDK not loaded");
+    adStatus.textContent = "Sota SDK failed to load.";
+    return;
+  }
+
+  if (
+    !SOTA_CONFIG.token ||
+    SOTA_CONFIG.token === "YOUR_NEW_SOTA_TOKEN"
+  ) {
+    console.warn("Sota token not configured");
+    adStatus.textContent = "Configure your new Sota token.";
+    return;
+  }
+
+  try {
+
+    window.SotaAds.init(SOTA_CONFIG);
+
+    sotaReady = true;
+
+    console.log("Sota Ads initialization called");
+
+    adStatus.textContent =
+      "Sota SDK initialized. Rewarded video API still needs configuration.";
+
+  } catch(error) {
+
+    console.error("Sota initialization error:", error);
+
+    adStatus.textContent =
+      "Sota initialization failed. Check console.";
+
+  }
+}
+
+window.addEventListener("load", function() {
+  setTimeout(initSotaAds, 300);
+});
+
+// ===================================
+// 9. REWARDED VIDEO
+// ===================================
+
+// No verified rewarded-video method or
+// completion callback has been supplied.
+//
+// Do not award coins until Sota confirms
+// the official rewarded-ad completion event.
+
+showAdBtn.addEventListener("click", function() {
+
+  haptic("medium");
+
+  adStatus.textContent =
+    "Rewarded video is not configured. Contact Sota Ads for the official rewarded-video API.";
+
+  console.warn(
+    "Rewarded video API not verified. No coins awarded."
+  );
+
+});
+
+// ===================================
+// 10. POWER UPGRADE
+// ===================================
+
+buyPowerBtn.addEventListener("click", function() {
+
+  if (state.balance < 50) {
+    haptic("error");
+    return;
+  }
+
+  state.balance -= 50;
+  state.tapPower++;
+
+  haptic("success");
+
+  updateUI();
+
+});
+
+// ===================================
+// 11. ENERGY UPGRADE
+// ===================================
+
+buyEnergyBtn.addEventListener("click", function() {
+
+  if (state.balance < 75) {
+    haptic("error");
+    return;
+  }
+
+  state.balance -= 75;
+  state.maxEnergy += 25;
+
+  state.energy = Math.min(
+    state.energy + 25,
+    state.maxEnergy
+  );
+
+  haptic("success");
+
+  updateUI();
+
+});
+
+// ===================================
+// 12. START GAME
+// ===================================
+
+updateUI();
+
+console.log("Tap & Earn initialized");
+
+})();
+</script>
+
 </body>
 </html>
+
+            
+            
+                
+
+                    
